@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using TMPro;
 
 public class GameManager : MonoBehaviour
 {
@@ -11,8 +12,9 @@ public class GameManager : MonoBehaviour
     public int maxLives = 3;
     public int gunLevel = 1;
     public int maxGunLevel = 5;
-    public Text scoreText;
-    public Text livesText;
+    public TextMeshProUGUI scoreText;
+    public TextMeshProUGUI timeText;
+    public TextMeshProUGUI livesText;
     public Image[] livesImages;
     public GameObject playerPrefab;
     public Transform playerSpawnPoint;
@@ -32,12 +34,29 @@ public class GameManager : MonoBehaviour
         score = 0;
         lives = maxLives;
         gunLevel = 1;
+        gameTime = 0f;
         UpdateUI();
+
+        if (AudioManager.instance != null)
+        {
+            AudioManager.instance.PlayGameplayMusic();
+        }
     }
 
     void Update()
     {
         gameTime += Time.deltaTime;
+        UpdateTimeDisplay();
+    }
+
+    void UpdateTimeDisplay()
+    {
+        if (timeText != null)
+        {
+            int minutes = Mathf.FloorToInt(gameTime / 60f);
+            int seconds = Mathf.FloorToInt(gameTime % 60f);
+            timeText.text = $"{minutes:00}:{seconds:00}";
+        }
     }
 
     public void AddScore(int points)
@@ -74,15 +93,21 @@ public class GameManager : MonoBehaviour
     {
         if (scoreText != null)
         {
-            scoreText.text = "Score: " + score;
+            scoreText.text = $"{score}";
+        }
+
+        if (timeText != null)
+        {
+            int minutes = Mathf.FloorToInt(gameTime / 60f);
+            int seconds = Mathf.FloorToInt(gameTime % 60f);
+            timeText.text = $"{minutes:00}:{seconds:00}";
         }
 
         if (livesText != null)
         {
-            livesText.text = "Lives: " + lives;
+            livesText.text = "";
         }
 
-        // Update lives images (if using heart icons)
         if (livesImages != null)
         {
             for (int i = 0; i < livesImages.Length; i++)
@@ -97,7 +122,6 @@ public class GameManager : MonoBehaviour
 
     public float GetDifficultyMultiplier()
     {
-        // Spawn rate increases over time (every 30 seconds = faster spawn)
         float multiplier = 1f + (gameTime / 30f) * 0.5f;
         return Mathf.Clamp(multiplier, 1f, 3f);
     }
@@ -105,6 +129,14 @@ public class GameManager : MonoBehaviour
     public void GameOver()
     {
         PlayerPrefs.SetInt("FinalScore", score);
+        PlayerPrefs.SetFloat("FinalTime", gameTime);
+
+        if (AudioManager.instance != null)
+        {
+            AudioManager.instance.StopMusic();
+            AudioManager.instance.PlayGameOverSound();
+        }
+
         SceneManager.LoadScene("EndGame");
     }
 
@@ -123,6 +155,13 @@ public class GameManager : MonoBehaviour
         lives = maxLives;
         gunLevel = 1;
         gameTime = 0f;
+
+        if (AudioManager.instance != null)
+        {
+            AudioManager.instance.StopMusic();
+            AudioManager.instance.PlayMainMenuMusic();
+        }
+
         SceneManager.LoadScene("MainMenu");
     }
 }

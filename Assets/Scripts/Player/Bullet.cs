@@ -4,6 +4,16 @@ public class Bullet : MonoBehaviour
 {
     public int damage = 1;
 
+    void Start()
+    {
+        // Make bullet smaller x2
+        transform.localScale = new Vector3(
+            transform.localScale.x / 2f,
+            transform.localScale.y / 2f,
+            transform.localScale.z / 2f
+        );
+    }
+
     void OnBecameInvisible()
     {
         Destroy(gameObject);

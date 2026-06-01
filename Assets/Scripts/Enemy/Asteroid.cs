@@ -8,14 +8,14 @@ public class Asteroid : MonoBehaviour
     public int maxHP = 6;
     public int currentHP;
 
-    public float speed = 0.0000035f; // Cham x500
+    public float speed = 0.0000035f;
     public float rotationSpeed = 0.5f;
 
     public GameObject smallAsteroidPrefab;
     public GameObject[] starPrefabs;
     public float starDropChance = 0.4f;
 
-    public float enableDamageWhenBelowY = 4.5f;
+    public float enableDamageWhenBelowY = 6.5f;
     private bool canTakeDamage = false;
 
     private Rigidbody2D rb;
@@ -28,21 +28,23 @@ public class Asteroid : MonoBehaviour
         {
             case SizeType.Large:
                 maxHP = 6;
-                speed = 0.0000035f;
+                speed = 0.0000105f; // x3 speed
                 rotationSpeed = 0.5f;
-                enableDamageWhenBelowY = 4.5f;
+                enableDamageWhenBelowY = 6.5f;
+                MakeAsteroidSmaller(gameObject);
                 break;
             case SizeType.Medium:
                 maxHP = 3;
-                speed = 0.000005f;
+                speed = 0.000015f; // x3 speed
                 rotationSpeed = 0.75f;
-                enableDamageWhenBelowY = 4.5f;
+                enableDamageWhenBelowY = 6.5f;
+                MakeAsteroidSmaller(gameObject);
                 break;
             case SizeType.Small:
                 maxHP = 1;
-                speed = 0.0000065f;
+                speed = 0.0000195f; // x3 speed
                 rotationSpeed = 1f;
-                enableDamageWhenBelowY = 4.5f;
+                enableDamageWhenBelowY = 6.5f;
                 break;
         }
         currentHP = maxHP;
@@ -71,7 +73,12 @@ public class Asteroid : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
-            // Kiem tra player co dang invincible khong
+            // Play player hit sound
+            if (AudioManager.instance != null)
+            {
+                AudioManager.instance.PlayPlayerHitSound();
+            }
+
             Explosion explosion = other.GetComponent<Explosion>();
             if (explosion != null)
             {
@@ -93,6 +100,12 @@ public class Asteroid : MonoBehaviour
         }
 
         currentHP -= damage;
+
+        // Play hit sound
+        if (AudioManager.instance != null)
+        {
+            AudioManager.instance.PlayHitSound();
+        }
 
         if (currentHP <= 0)
         {
@@ -138,7 +151,7 @@ public class Asteroid : MonoBehaviour
 
     void SpawnSmallAsteroidsRandom()
     {
-        int piecesToSpawn = 5;
+        int piecesToSpawn = 10;
 
         for (int i = 0; i < piecesToSpawn; i++)
         {
@@ -156,6 +169,13 @@ public class Asteroid : MonoBehaviour
                 asteroid.sizeType = SizeType.Small;
                 asteroid.maxHP = 1;
                 asteroid.currentHP = 1;
+
+                // Small asteroids are 1/2 of original size (x2 smaller)
+                smallAsteroid.transform.localScale = new Vector3(
+                    smallAsteroid.transform.localScale.x / 2f,
+                    smallAsteroid.transform.localScale.y / 2f,
+                    smallAsteroid.transform.localScale.z / 2f
+                );
             }
 
             Rigidbody2D rbSmall = smallAsteroid.GetComponent<Rigidbody2D>();
@@ -166,6 +186,16 @@ public class Asteroid : MonoBehaviour
                 rbSmall.linearVelocity = randomDir * randomSpeed;
             }
         }
+    }
+
+    void MakeAsteroidSmaller(GameObject asteroidObj)
+    {
+        // Make asteroid 2 times SMALLER (x2 smaller)
+        asteroidObj.transform.localScale = new Vector3(
+            asteroidObj.transform.localScale.x / 2f,
+            asteroidObj.transform.localScale.y / 2f,
+            asteroidObj.transform.localScale.z / 2f
+        );
     }
 
     void TryDropStar()

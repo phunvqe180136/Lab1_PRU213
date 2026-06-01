@@ -22,6 +22,12 @@ public class Shooting : MonoBehaviour
     {
         Debug.Log("=== SHOOTING ===");
 
+        // Play shoot sound
+        if (AudioManager.instance != null)
+        {
+            AudioManager.instance.PlayShootSound();
+        }
+
         int gunLevel = 1;
         if (GameManager.instance != null)
         {
